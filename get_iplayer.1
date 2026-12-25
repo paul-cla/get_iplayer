@@ -1,4 +1,4 @@
-.TH GET_IPLAYER "1" "February 2022" "Phil Lewis" "get_iplayer Manual"
+.TH GET_IPLAYER "1" "November 2026" "Phil Lewis" "get_iplayer Manual"
 .SH NAME
 get_iplayer \- Stream Recording tool and PVR for BBC iPlayer and BBC Sounds
 .SH SYNOPSIS
@@ -101,7 +101,7 @@ Advanced help text
 Hide previously recorded programmes
 .TP
 \fB\-\-info, \-i
-Show full programme metadata and availability of modes and subtitles (max 40 matches)
+Show full programme metadata and availability of streams and subtitles (max 40 matches)
 .TP
 \fB\-\-list <element>
 Show a list of distinct element values (with counts) for the selected programme type(s) and exit.  Valid elements are: 'channel'
@@ -165,19 +165,19 @@ Show get_iplayer version and exit.
 .SS "Recording Options:"
 .TP
 \fB\-\-attempts <number>
-Number of attempts to make or resume a failed connection.  \-\-attempts is applied per\-stream, per\-mode.  Many modes have two or more streams available.
+Number of attempts to make or resume a failed connection.  \-\-attempts is applied per\-stream. Programmes have multiple streams available for each recording quality.
 .TP
 \fB\-\-audio\-only
 Only download audio stream for TV programme. Produces .m4a file. Implies \-\-force.
 .TP
 \fB\-\-download\-abort\-onfail
-Exit immediately if any stream to download. Use to avoid repeated failed download attempts if connection is dropped or access is blocked.
+Exit immediately if any stream fails to download. Use to avoid repeated failed download attempts if connection is dropped or access is blocked.
 .TP
 \fB\-\-exclude\-format <format>,<format>,...
 Comma\-separated list of media stream formats to ignore when recording. Valid values: hls,dash.
 .TP
 \fB\-\-exclude\-supplier <supplier>,<supplier>,...
-Comma\-separated list of media stream suppliers (CDNs) to skip. Possible values: akamai,limelight,bidi,cloudfront. Synonym: \-\-exclude\-cdn.
+Comma\-separated list of media stream suppliers (CDNs) to skip. Valid values: akamai,bidi,cloudfront. Synonym: \-\-exclude\-cdn.
 .TP
 \fB\-\-force
 Ignore programme history (unsets \-\-hide option also).
@@ -192,7 +192,7 @@ Show recording progress as hashes
 Comma\-separated list of media stream to use when recording. Overrides \-\-exclude\-format. Valid values: hls,dash
 .TP
 \fB\-\-include\-supplier <supplier>,<supplier>,...
-Comma\-separated list of media stream suppliers (CDNs) to use if not included by default or if previously excluded by \-\-exclude\-supplier. Possible values: akamai,limelight,bidi,cloudfront. Synonym: \-\-include\-cdn.
+Comma\-separated list of media stream suppliers (CDNs) to use if not included by default or if previously excluded by \-\-exclude\-supplier. Valid values: akamai,bidi,cloudfront. Synonym: \-\-include\-cdn.
 .TP
 \fB\-\-log\-progress
 Force HLS/DASH download progress display to be captured when screen output is redirected to file.  Progress display is normally omitted unless writing to terminal.
@@ -224,15 +224,6 @@ Record arbitrary PIDs that do not necessarily appear in the index.
 \fB\-\-pid\-index
 Update (if necessary) and use programme index cache with \-\-pid. Cache is not searched for programme by default with \-\-pid. Synonym: \-\-pid\-refresh.
 .TP
-\fB\-\-pid\-recursive
-Record all related episodes if value of \-\-pid is a series or brand PID.  Requires \-\-pid.
-.TP
-\fB\-\-pid\-recursive\-list
-If value of \-\-pid is a series or brand PID, list available episodes but do not download. Implies \-\-pid\-recursive. Requires \-\-pid.
-.TP
-\fB\-\-pid\-recursive\-type <type>
-Download only programmes of <type> (radio or tv) with \-\-pid\-recursive. Requires \-\-pid\-recursive.
-.TP
 \fB\-\-proxy, \-p <url>
 Web proxy URL, e.g., http://username:password@server:port or http://server:port.  Value of http_proxy environment variable (if present) will be used unless \-\-proxy is specified. Used for both HTTP and HTTPS. Overridden by \-\-no\-proxy.
 .TP
@@ -254,7 +245,7 @@ Do not download TV programme if subtitles are not available.
 \fB\-\-test, \-t
 Test only \- no recording (only shows search results with \-\-pvr and \-\-pid\-recursive)
 .TP
-\fB\-\-tv\-lower\-bitrate
+\fB\-\-tv\-lower\-bitrate, \-\-tvlbr
 Prefer 25fps (or lower\-bitrate 50fps) streams for TV programmes if available.
 .TP
 \fB\-\-tv\-quality <quality>,<quality>,...
@@ -264,7 +255,29 @@ TV recording quality preference (overrides \-\-quality): fhd,hd,sd,web,mobile,de
 Record the PIDs contained in the specified iPlayer episode URLs. Alias for \-\-pid.
 .TP
 \fB\-\-versions <versions>
-Version of programme to record. List is processed from left to right and first version found is downloaded.  Example: '\-\-versions=audiodescribed,default' will prefer audiodescribed programmes if available.
+Version of programme to record. List is processed from left to right and first version found is downloaded. Example: '\-\-versions=audiodescribed,default' will prefer audiodescribed programmes if available. Versions: 'default,audiodescribed,signed,combined'. Default: 'default'.
+.SS "Recursive Recording Options:"
+.TP
+\fB\-\-pid\-recursive
+Record all related episodes if value of \-\-pid is a series or brand PID.  Requires \-\-pid.
+.TP
+\fB\-\-pid\-recursive\-channel <channel>[,<channel>,...]
+Filter episode list to include only programmes where <channel> (regex or comma\-separated list of substrings) appears in channel name. Requires \-\-pid\-recursive.
+.TP
+\fB\-\-pid\-recursive\-exclude <exclude>[,<exclude>,...]
+Filter episode list to exclude all programmes where <exclude> (regex or comma\-separated list of substrings) appears in series name or episode title. Requires \-\-pid\-recursive.
+.TP
+\fB\-\-pid\-recursive\-exclude\-channel <channel>[,<channel>,...]
+Filter episode list to exclude all programmes where <channel> (regex or comma\-separated list of substrings) appears in channel name. Requires \-\-pid\-recursive.
+.TP
+\fB\-\-pid\-recursive\-list
+If value of \-\-pid is a series or brand PID, list available episodes but do not download. Implies \-\-pid\-recursive. Requires \-\-pid.
+.TP
+\fB\-\-pid\-recursive\-search <search>[,<searchl>,...]
+Filter episode list to include only programmes where <search> (regex or comma\-separated list of substrings) appears in series name or episode title. Requires \-\-pid\-recursive.
+.TP
+\fB\-\-pid\-recursive\-type <type>
+ Filter episode list to include only programmes of type <type> (radio or tv). Requires \-\-pid\-recursive.
 .SS "Output Options:"
 .TP
 \fB\-\-command, \-c <command>
@@ -336,14 +349,17 @@ Offset the subtitle timestamps by the specified number of milliseconds.  Require
 \fB\-\-subs\-embed
 Embed soft subtitles in MP4 output file. Ignored with \-\-audio\-only and \-\-ffmpeg\-obsolete. Requires \-\-subtitles. Implies \-\-subs\-mono.
 .TP
+\fB\-\-subs\-embed\-remove\-srt
+Remove SRT subttles file after embedding in output file. Implies \-\-subs\-embed. Default: false.
+.TP
 \fB\-\-subs\-mono
 Create monochrome titles, with leading hyphen used to denote change of speaker. Requires \-\-subtitles. Not required with \-\-subs\-embed.
 .TP
 \fB\-\-subs\-raw
-Additionally save the raw subtitles file.  Requires \-\-subtitles.
+Additionally save the raw TTML subtitles file.  Requires \-\-subtitles.
 .TP
 \fB\-\-subtitles
-Download subtitles into srt/SubRip format if available and supported
+Download subtitles in TTML format if available and convert into SRT/SubRip format
 .TP
 \fB\-\-subtitles\-only
 Only download the subtitles, not the programme
@@ -385,8 +401,8 @@ Keep whitespace in file and directory names.  Default behaviour is to replace wh
 \fB\-\-comment <string>
 Adds a comment to a PVR search
 .TP
-\fB\-\-pvr [pvr search name]
-Runs the PVR using all saved PVR searches (intended to be run every hour from cron etc). The list can be limited by adding a regex to the command. Synonyms: \-\-pvrrun, \-\-pvr\-run
+\fB\-\-pvr <search name>
+Runs the PVR using all saved PVR searches (intended to be run periodically, e.g., from cron or Task Manager). The list can be limited by adding a regex to the command. Synonyms: \-\-pvrrun, \-\-pvr\-run
 .TP
 \fB\-\-pvr\-add <search name>
 Save the named PVR search with the specified search terms. Search terms required unless \-\-pid specified. Synonyms: \-\-pvradd
@@ -449,47 +465,50 @@ Show all valid presets
 \fB\-\-profile\-dir <dir>
 Override the user profile directory
 .TP
-\fB\-\-refresh, \-\-flush, \-f
+\fB\-\-refresh
 Refresh cache
 .TP
-\fB\-\-refresh\-abortonerror
-Abort cache refresh for programme type if data for any channel fails to download.  Use \-\-refresh\-exclude to temporarily skip failing channels.
+\fB\-\-refresh\-abort\-onerror
+Abort cache refresh for programme type if data for any channel fails to download.  Use \-\-refresh\-exclude{\-tv,\-radio} to temporarily skip failing channels.
 .TP
 \fB\-\-refresh\-exclude <channel>,<channel>,...
-Exclude matched channel(s) when refreshing cache (comma\-separated regex list).  Defaults to substring match.  Overrides \-\-refresh\-include\-groups[\-{tv,radio}] status for specified channel(s)
+Exclude matched channel(s) when refreshing cache (comma\-separated regex list).  Defaults to substring match.
 .TP
 \fB\-\-refresh\-exclude\-groups <group>,<group>,...
-Exclude channel groups when refreshing radio or TV cache (comma\-separated values).  Valid values: 'national', 'regional', 'local'
+Exclude channel groups when refreshing radio or TV cache (comma\-separated values).  Valid values: 'international', 'national', 'regional', 'local'. Default: 'international'
 .TP
 \fB\-\-refresh\-exclude\-groups\-radio <group>,<group>,...
-Exclude channel groups when refreshing radio cache (comma\-separated values).  Valid values: 'national', 'regional', 'local'
+Exclude channel groups when refreshing radio cache (comma\-separated values).  Valid values: 'international', 'national', 'regional', 'local'. Default: 'international'
 .TP
 \fB\-\-refresh\-exclude\-groups\-tv <group>,<group>,...
-Exclude channel groups when refreshing TV cache (comma\-separated values).  Valid values: 'national', 'regional', 'local'
+Exclude channel groups when refreshing TV cache (comma\-separated values).  Valid values: 'international', 'national', 'regional', 'local'. Default: 'international'
 .TP
 \fB\-\-refresh\-future
 Obtain future programme schedule when refreshing cache
 .TP
 \fB\-\-refresh\-include <channel>,<channel>,...
-Include matched channel(s) when refreshing cache (comma\-separated regex list).  Defaults to substring match.  Overrides \-\-refresh\-exclude\-groups[\-{tv,radio}] status for specified channel(s)
+Include matched channel(s) when refreshing cache (comma\-separated regex list).  Defaults to substring match.  Overrides \-\-refresh\-exclude\-groups{\-tv,\-radio}] status for specified channel(s)
 .TP
 \fB\-\-refresh\-include\-groups <group>,<group>,...
-Include channel groups when refreshing radio or TV cache (comma\-separated values).  Valid values: 'national', 'regional', 'local'
+Include channel groups when refreshing radio or TV cache (comma\-separated values).  Valid values: 'international', 'national', 'regional', 'local'
 .TP
 \fB\-\-refresh\-include\-groups\-radio <group>,<group>,...
-Include channel groups when refreshing radio cache (comma\-separated values).  Valid values: 'national', 'regional', 'local'
+Include channel groups when refreshing radio cache (comma\-separated values).  Valid values: 'international', 'national', 'regional', 'local'
 .TP
 \fB\-\-refresh\-include\-groups\-tv <group>,<group>,...
-Include channel groups when refreshing TV cache (comma\-separated values).  Valid values: 'national', 'regional', 'local'
+Include channel groups when refreshing TV cache (comma\-separated values).  Valid values: 'international', 'national', 'regional', 'local'
+.TP
+\fB\-\-refresh\-include\-hd
+Include HD versions of channel schedules when refreshing TV programme cache. Default: false
 .TP
 \fB\-\-refresh\-limit <days>
-Minimum number of days of programmes to cache.  Makes cache updates slow.  Default: 7 Min: 1 Max: 30
+Minimum number of days of programmes to cache. Default: 7 Min: 1 Max: 30
 .TP
 \fB\-\-refresh\-limit\-radio <days>
-Number of days of radio programmes to cache.  Makes cache updates slow.  Default: 7 Min: 1 Max: 30
+Number of days of radio programmes to cache. Default: 7 Min: 1 Max: 30
 .TP
 \fB\-\-refresh\-limit\-tv <days>
-Number of days of TV programmes to cache.  Makes cache updates slow.  Default: 7 Min: 1 Max: 30
+Number of days of TV programmes to cache. Default: 7 Min: 1 Max: 30
 .TP
 \fB\-\-skipdeleted
 Skip the download of metadata/thumbs/subs if the media file no longer exists.  Use with \-\-history & \-\-metadataonly/subsonly/thumbonly.
@@ -521,10 +540,10 @@ Do not embed thumbnail image in output file. Also removes existing artwork. All 
 Do not tag downloaded programmes.
 .TP
 \fB\-\-tag\-credits
-Add programme credits (if available) to lyrics field.
+Add programme credits (if available) to long description field.
 .TP
 \fB\-\-tag\-encoding <name>
-(Windows only) Single\-byte character encoding for non\-ASCII characters in metadata tags. Encoding name must be known to Perl Encode module. Unicode (UTF* or UCS*) character encodings are not supported. Default: cp1252 (Windows code page 1252)
+(Windows only) Single\-byte character encoding for non\-ASCII characters in metadata tags. Encoding name must be known to Perl Encode module. Unicode (UTF* or UCS*) character encodings are not supported. Default: active code page or cp1252 (Windows code page 1252)
 .TP
 \fB\-\-tag\-format\-show
 Format template for programme name in tag metadata. Use substitution parameters in template (see docs for list). Default: <name>
@@ -552,16 +571,19 @@ Add track list of music played in programme (if available) to lyrics field.
 .SS "Misc Options:"
 .TP
 \fB\-\-encoding\-console\-in <name>
-Character encoding for standard input (currently unused).  Encoding name must be known to Perl Encode module.  Default (only if auto\-detect fails): Linux/Unix/OSX = UTF\-8, Windows = cp850
+Character encoding for standard input (currently unused).  Encoding name must be known to Perl Encode module.  Default (only if auto\-detect fails): Linux/Unix/macOS = UTF\-8, Windows = cp850
 .TP
 \fB\-\-encoding\-console\-out <name>
-Character encoding used to encode search results and other output.  Encoding name must be known to Perl Encode module.  Default (only if auto\-detect fails): Linux/Unix/OSX = UTF\-8, Windows = cp850
+Character encoding used to encode search results and other output.  Encoding name must be known to Perl Encode module.  Default (only if auto\-detect fails): Linux/Unix/macOS = UTF\-8, Windows = cp850
 .TP
 \fB\-\-encoding\-locale <name>
 Character encoding used to decode command\-line arguments.  Encoding name must be known to Perl Encode module.  Default (only if auto\-detect fails): Linux/Unix/OSX = UTF\-8, Windows = cp1252
 .TP
 \fB\-\-encoding\-locale\-fs <name>
-Character encoding used to encode file and directory names.  Encoding name must be known to Perl Encode module.  Default (only if auto\-detect fails): Linux/Unix/OSX = UTF\-8, Windows = cp1252
+Character encoding used to encode file and directory names.  Encoding name must be known to Perl Encode module.  Default (only if auto\-detect fails): Linux/Unix/macOS = UTF\-8, Windows = cp1252
+.TP
+\fB\-\-encoding\-webrequest <name>
+Character encoding used to encode commands sent from Web PVR.  Encoding name must be known to Perl Encode module.  Default = UTF\-8
 .TP
 \fB\-\-index\-maxconn <number>
 Maximum number of connections to use for concurrent programme indexing.  Default: 5 Min: 1 Max: 10
@@ -580,7 +602,8 @@ get_iplayer was written by Phil Lewis <iplayer2 (at sign) linuxcentre.net> and i
 .PP
 This manual page was originally written by Jonathan Wiltshire <jmw@debian.org> for the Debian project (but may be used by others).
 .SH COPYRIGHT NOTICE
-get_iplayer v3.29, Copyright (C) 2008\-2010 Phil Lewis
+get_iplayer v3.37
+  Copyright (C) 2008\-2010 Phil Lewis, 2010\- get_iplayer contributors
   This program comes with ABSOLUTELY NO WARRANTY; for details use \-\-warranty.
   This is free software, and you are welcome to redistribute it under certain
   conditions; use \-\-conditions for details.
